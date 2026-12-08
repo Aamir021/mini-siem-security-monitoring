@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | MINI-SIEM</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #e5e7eb;
+            background:
+                radial-gradient(circle at top left, #172b49, transparent 45%),
+                #080f1d;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 38px;
+            background: #111d30;
+            border: 1px solid #263b59;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .logo h1 {
+            color: #60a5fa;
+            font-size: 27px;
+            letter-spacing: 1px;
+        }
+
+        .logo p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .login-heading {
+            margin-bottom: 25px;
+        }
+
+        .login-heading h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .login-heading p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            color: white;
+            background: #0b1424;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            color: white;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .flash-message {
+            padding: 12px;
+            margin-bottom: 18px;
+            color: #fecaca;
+            background: #451e28;
+            border: 1px solid #7f1d1d;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .security-note {
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 1px solid #263449;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <header class="logo">
+            <div class="logo-icon">🛡️</div>
+            <h1>MINI-SIEM</h1>
+            <p>Security Information and Event Management</p>
+        </header>
+
+        <section class="login-heading">
+            <h2>Welcome Back</h2>
+            <p>Sign in to access the security monitoring system.</p>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit">Sign In</button>
+
+        </form>
+
+        <footer class="security-note">
+            <p>🔒 Protected Authentication</p>
+            <p>Authorized users only</p>
+            <p>MINI-SIEM Security Monitoring System</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>

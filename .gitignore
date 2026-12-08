@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Private secrets
+.flask_secret
+.env
+
+# Database and user activity
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded files and reports
+uploads/
+reports/
+
+# Editor files
+.vscode/
+.idea/
+*.log

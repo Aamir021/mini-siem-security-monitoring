@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-SIEM | Security Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>🛡 MINI-SIEM</h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="#overview" class="active">▦ Overview</a>
+    <a href="#alerts">⚠ Security Alerts</a>
+    <a href="#events">☷ Security Events</a>
+    <a href="#upload">⇧ Upload Logs</a>
+
+    <div class="sidebar-bottom">
+        <p>Security Monitoring System</p>
+        <small>Mini Project · Python</small>
+    </div>
+</div>
+
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <h1>Security Dashboard</h1>
+            <p>Monitor and analyze security activities</p>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            System Active
+        </div>
+    </header>
+
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <section id="overview">
+
+        <h2>Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card blue">
+                <p>Total Security Events</p>
+                <h2>{{ summary.total_events }}</h2>
+                <small>Processed log entries</small>
+            </div>
+
+            <div class="stat-card green">
+                <p>Successful Logins</p>
+                <h2>{{ successful_logins }}</h2>
+                <small>Successful authentication</small>
+            </div>
+
+            <div class="stat-card orange">
+                <p>Failed Logins</p>
+                <h2>{{ summary.failed_logins }}</h2>
+                <small>Failed authentication</small>
+            </div>
+
+            <div class="stat-card red">
+                <p>Security Alerts</p>
+                <h2>{{ summary.total_alerts }}</h2>
+                <small>Suspicious activities</small>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section id="upload" class="panel">
+
+        <h2>Upload Security Logs</h2>
+
+        <p>Upload an authentication log file for security analysis.</p>
+
+        <form action="{{ url_for('upload_log') }}"
+              method="POST"
+              enctype="multipart/form-data">
+              
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <input type="file"
+                   name="logfile"
+                   accept=".log,.txt"
+                   required>
+
+            <button type="submit">Analyze Log File</button>
+
+        </form>
+
+    </section>
+
+
+    <section id="alerts" class="panel">
+
+        <h2>Security Alerts</h2>
+
+        <p>Suspicious activities detected by the detection engine.</p>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Attempts</th>
+                        <th>Severity</th>
+                        <th>Reason</th>
+                        <th>First Seen</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for alert in alerts %}
+
+                    <tr>
+                        <td>{{ alert.ip_address }}</td>
+
+                        <td>{{ alert.attempts }}</td>
+
+                        <td>
+                            <span class="severity high">
+                                {{ alert.severity }}
+                            </span>
+                        </td>
+
+                        <td>{{ alert.message }}</td>
+
+                        <td>{{ alert.first_seen }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">No security alerts found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <section id="events" class="panel">
+
+        <h2>Recent Security Events</h2>
+
+        <p>Authentication activity recorded in the database.</p>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Username</th>
+                        <th>IP Address</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for event in events %}
+
+                    <tr>
+                        <td>{{ event.timestamp }}</td>
+
+                        <td>{{ event.username }}</td>
+
+                        <td>{{ event.ip_address }}</td>
+
+                        <td>
+
+                            {% if event.status == "FAILED" %}
+
+                                <span class="severity high">FAILED</span>
+
+                            {% else %}
+
+                                <span class="severity success">SUCCESS</span>
+
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">No security events available.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        Mini-SIEM Security Monitoring System
+        <br>
+        Built with Python, Flask and SQLite
+    </footer>
+
+</main>
+
+</body>
+</html>

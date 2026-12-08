@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Management | MINI-SIEM</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #080f1d;
+            color: #e5e7eb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #60a5fa;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 7px;
+        }
+
+        .panel {
+            background: #111d30;
+            border: 1px solid #263b59;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #0b1424;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #3b82f6;
+        }
+
+        button, .back-link {
+            display: inline-block;
+            padding: 12px 20px;
+            margin-top: 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button:hover, .back-link:hover {
+            background: #1d4ed8;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #263449;
+            font-size: 14px;
+        }
+
+        th {
+            color: #93c5fd;
+            background: #172b43;
+        }
+
+        .role {
+            color: #93c5fd;
+            font-weight: 600;
+        }
+
+        .active {
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .inactive {
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .flash {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #173d32;
+            color: #86efac;
+            border-radius: 7px;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>🛡️ MINI-SIEM</h1>
+            <p class="subtitle">Administrator User Management</p>
+        </div>
+
+        <a class="back-link" href="{{ url_for('dashboard') }}">
+            Back to Dashboard
+        </a>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="panel">
+
+        <h2>Create New User</h2>
+
+        <form method="POST" action="{{ url_for('create_user_route') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        minlength="3"
+                        maxlength="30"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="password">Temporary Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="12"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="role">User Role</label>
+                    <select id="role" name="role" required>
+                        <option value="user">User</option>
+                        <option value="analyst">Analyst</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Registered Users</h2>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td class="role">{{ user.role }}</td>
+
+                        <td>
+                            {% if user.is_active %}
+                                <span class="active">Active</span>
+                            {% else %}
+                                <span class="inactive">Disabled</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ user.created_at }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">No users found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>
